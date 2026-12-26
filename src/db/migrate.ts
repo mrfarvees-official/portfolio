@@ -2,12 +2,11 @@ import "dotenv/config";
 import mysql from "mysql2/promise";
 import { defaults } from "../lib/settings";
 
-// Additive migration: no dropped columns, tables or existing content.
 async function main() {
   const connection=await mysql.createConnection(process.env.DATABASE_URL!);
   try {
     const additions: Record<string,Record<string,string>>={
-      projects:{cover_alt:"varchar(300)",gallery:"json",contact_text:"text",sections_enabled:"boolean NOT NULL DEFAULT false",in_progress:"boolean NOT NULL DEFAULT false"},
+      projects:{cover_alt:"varchar(300)",in_progress:"boolean NOT NULL DEFAULT false"},
       notes:{excerpt:"text",cover_image:"varchar(300)",cover_alt:"varchar(300)"},
     };
     for(const [table,columns] of Object.entries(additions)) {
@@ -24,20 +23,6 @@ async function main() {
       }
     }
     await connection.query("CREATE TABLE IF NOT EXISTS media (id int AUTO_INCREMENT PRIMARY KEY, src varchar(300) NOT NULL, name varchar(200) NOT NULL, alt varchar(300) NOT NULL, created_at timestamp DEFAULT CURRENT_TIMESTAMP)");
-    await connection.query(`CREATE TABLE IF NOT EXISTS project_sections (
-      id int AUTO_INCREMENT PRIMARY KEY,
-      project_id int NOT NULL,
-      title varchar(200) NOT NULL,
-      body longtext NOT NULL,
-      image_src varchar(300),
-      image_alt varchar(300),
-      image_caption varchar(500),
-      sort int NOT NULL DEFAULT 0,
-      published boolean NOT NULL DEFAULT true,
-      created_at timestamp DEFAULT CURRENT_TIMESTAMP,
-      INDEX project_sections_order_idx (project_id, sort, id),
-      FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE
-    )`);
     await connection.query(`CREATE TABLE IF NOT EXISTS experiences (
       id int AUTO_INCREMENT PRIMARY KEY,
       title varchar(200) NOT NULL,
@@ -118,7 +103,7 @@ async function main() {
       if (!mediaExisting.has(column)) await connection.query(`ALTER TABLE media ADD COLUMN \`${column}\` ${type}`);
     }
     // Widen image URL fields without shrinking or replacing existing values.
-    for (const [table, column, nullable] of [["media","src",false],["projects","cover_image",true],["notes","cover_image",true],["project_sections","image_src",true]] as const) {
+    for (const [table, column, nullable] of [["media","src",false],["projects","cover_image",true],["notes","cover_image",true]] as const) {
       const [columns] = await connection.query<mysql.RowDataPacket[]>(`SHOW COLUMNS FROM \`${table}\``);
       const current = columns.find(field => field.Field === column);
       const length = /^varchar\((\d+)\)$/i.exec(current?.Type ?? "");

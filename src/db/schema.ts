@@ -38,32 +38,14 @@ export const projects = mysqlTable("projects", {
   sourceUrl: varchar("source_url", { length: 300 }),
   coverImage: varchar("cover_image", { length: 2048 }),
   coverAlt: varchar("cover_alt", { length: 300 }),
-  gallery: json("gallery").$type<{ src: string; alt: string; caption: string }[]>().default([]),
-  contactText: text("contact_text"),
   coverStyle: varchar("cover_style", { length: 20 }).default("blue"), // blue|dark|sand|stripes
   startedAt: varchar("started_at", { length: 20 }),
   role: varchar("role", { length: 80 }),
-  caseIntro: text("case_intro"),
-  caseBody: text("case_body"), // markdown
-  sectionsEnabled: boolean("sections_enabled").notNull().default(false),
   inProgress: boolean("in_progress").notNull().default(false),
   published: boolean("published").default(false),
   sort: int("sort").default(0),
   createdAt: timestamp("created_at").defaultNow(),
 });
-
-export const projectSections = mysqlTable("project_sections", {
-  id: int("id").autoincrement().primaryKey(),
-  projectId: int("project_id").notNull().references(() => projects.id, { onDelete: "cascade" }),
-  title: varchar("title", { length: 200 }).notNull(),
-  body: longtext("body").notNull(),
-  imageSrc: varchar("image_src", { length: 2048 }),
-  imageAlt: varchar("image_alt", { length: 300 }),
-  imageCaption: varchar("image_caption", { length: 500 }),
-  sort: int("sort").notNull().default(0),
-  published: boolean("published").notNull().default(true),
-  createdAt: timestamp("created_at").defaultNow(),
-}, table => [index("project_sections_order_idx").on(table.projectId, table.sort, table.id)]);
 
 // Employment and freelance engagements. Text only: no images (client work is confidential).
 export const experiences = mysqlTable("experiences", {

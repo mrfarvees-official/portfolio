@@ -38,12 +38,7 @@ try{
   await send("Emulation.setDeviceMetricsOverride",{width:390,height:844,deviceScaleFactor:1,mobile:true});
   await screenshot("portfolio-mobile.png");
   assert.equal(await evaluate("document.documentElement.scrollWidth <= innerWidth"),true,"Home overflows on mobile");
-  await navigate("/work/peopleops");
-  assert.equal(await evaluate("document.documentElement.scrollWidth <= innerWidth"),true,"Case study overflows on mobile");
-  assert.equal(await evaluate("Array.from(document.querySelectorAll('.contents a')).every(a=>document.getElementById(a.hash.slice(1)))"),true,"Contents links must resolve");
-  await screenshot("case-study-mobile.png");
   await send("Emulation.setDeviceMetricsOverride",{width:1440,height:1000,deviceScaleFactor:1,mobile:false});
-  await screenshot("case-study-desktop.png");
   await navigate("/admin/login");
   await evaluate(`document.querySelector('[name=password]').value=${JSON.stringify(process.env.ADMIN_PASSWORD)};document.querySelector('.login-panel form').requestSubmit();true`);
   await until("location.pathname === '/admin/projects' && !!document.querySelector('.admin-nav')");
@@ -74,31 +69,7 @@ try{
   if (verifyLiveCloudinary) { assert.ok(rows[0].public_id);assert.ok(rows[0].asset_id);const image=await fetch(rows[0].src);assert.equal(image.status,200); }
   await navigate("/admin/settings");
   assert.equal(await evaluate("document.querySelectorAll('.editor').length"),8);
-  // Exercise section CRUD on a dedicated disposable project, never on real content.
-  await connection.execute("INSERT INTO projects (slug,title,published,case_body,sort) VALUES (?,?,true,?,100000)",[testName,"Browser verification project","Legacy body must not return"]);
-  await navigate(`/admin/project-content?project=${testName}`);
-  await evaluate(`(()=>{const f=document.querySelector('[data-section-id=new]');const set=(n,v)=>f.querySelector('[name='+n+']').value=v;set('title','Browser check section');set('body',${JSON.stringify(testName)});set('imageSrc','/images/case-dashboard.svg');set('imageAlt','Dashboard verification image');set('sort','20');f.requestSubmit();return true;})()`);
-  await until("Array.from(document.querySelectorAll('[role=status]')).some(x=>x.textContent.includes('Section added.')) || document.querySelectorAll('[data-remove-section]').length === 1");
-  let [sections]=await connection.execute("SELECT s.* FROM project_sections s JOIN projects p ON p.id=s.project_id WHERE p.slug=?",[testName]);
-  assert.equal(sections.length,1);assert.equal(sections[0].published,1);const firstSection=sections[0].id;
-  let html=await (await fetch(`${base}/work/${testName}`)).text();assert.ok(html.includes(testName));assert.ok(html.includes('alt="Dashboard verification image"'));
-  await navigate(`/admin/project-content?project=${testName}`);
-  await evaluate(`(()=>{const f=document.querySelector('[data-section-id=new]');f.querySelector('[name=title]').value='Earlier section';f.querySelector('[name=body]').value='Earlier content';f.querySelector('[name=sort]').value='10';f.requestSubmit();return true;})()`);
-  await until("document.querySelectorAll('[data-remove-section]').length === 2");
-  html=await (await fetch(`${base}/work/${testName}`)).text();assert.ok(html.indexOf('Earlier section')<html.indexOf('Browser check section'));
-  await navigate(`/admin/project-content?project=${testName}`);
-  await evaluate(`(()=>{const f=document.querySelector('[data-section-id="${firstSection}"]');f.closest('details').open=true;f.querySelector('[name=title]').value='Updated test section';f.querySelector('[name=published]').checked=false;f.requestSubmit();return true;})()`);
-  await until("Array.from(document.querySelectorAll('[role=status]')).some(x=>x.textContent.includes('Section updated.'))");
-  html=await (await fetch(`${base}/work/${testName}`)).text();assert.ok(!html.includes('Updated test section'),"Hidden sections must be excluded");
-  [sections]=await connection.execute("SELECT s.id FROM project_sections s JOIN projects p ON p.id=s.project_id WHERE p.slug=?",[testName]);
-  for(const section of sections){
-    await navigate(`/admin/project-content?project=${testName}`);
-    await evaluate(`(()=>{const f=document.querySelector('[data-remove-section="${section.id}"]');f.closest('details').open=true;window.confirm=()=>true;f.requestSubmit();return true;})()`);
-    await until(`!document.querySelector('[data-remove-section="${section.id}"]')`);
-  }
-  html=await (await fetch(`${base}/work/${testName}`)).text();assert.ok(!html.includes('Legacy body must not return'),"Removing the last section must not revive the old body");
-  const [remaining]=await connection.execute("SELECT s.id FROM project_sections s JOIN projects p ON p.id=s.project_id WHERE p.slug=?",[testName]);assert.equal(remaining.length,0);
-  console.log("PASS: desktop/mobile layout, article anchors, login, publishing, uploads, settings and case-study section create/edit/reorder/hide/remove.");
+  console.log("PASS: desktop/mobile layout, article anchors, login, publishing, uploads, and settings.");
 }finally{
   const [uploads]=await connection.execute("SELECT src,public_id FROM media WHERE name=?",[testName]);
   for(const upload of uploads){
@@ -107,7 +78,6 @@ try{
   }
   await connection.execute("DELETE FROM media WHERE name=?",[testName]);
   await connection.execute("DELETE FROM notes WHERE slug=?",[testName]);
-  await connection.execute("DELETE FROM projects WHERE slug=?",[testName]);
   await connection.end();
   socket.close();
   await fetch(`http://localhost:9223/json/close/${target.id}`);

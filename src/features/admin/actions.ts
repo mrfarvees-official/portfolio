@@ -50,7 +50,7 @@ export async function deleteRecord(_state: ActionState, form: FormData): Promise
     const id = Number(form.get("id"));
     if (!Number.isSafeInteger(id) || id < 1) throw new Error("Invalid record.");
     switch(feature) {
-      case "projects": await db.delete(projects).where(eq(projects.id,id)); break; // case-study sections cascade
+      case "projects": await db.delete(projects).where(eq(projects.id,id)); break;
       case "experience": await db.delete(experiences).where(eq(experiences.id,id)); break;
       case "notes": await db.delete(notes).where(eq(notes.id,id)); break;
       case "services": await db.delete(services).where(eq(services.id,id)); break;
