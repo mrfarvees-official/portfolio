@@ -22,7 +22,7 @@ sudo nginx -t
 sudo systemctl reload nginx
 
 echo "==> rebuild and restart farvees"
-if sudo pm2 describe farvees >/dev/null 2>&1; then
+if pm2 describe farvees >/dev/null 2>&1; then
   bash deploy/build.sh
 else
   bash deploy/build.sh --bootstrap
