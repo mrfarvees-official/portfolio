@@ -21,10 +21,10 @@ export function ButtonLink({
     </Link>
   );
 }
-export function Tags({ items }: { items: string[] | null }) {
+export function Tags({ items, limit }: { items: string[] | null; limit?: number }) {
   return (
     <ul className="tags">
-      {(items ?? []).map((item) => {
+      {(items ?? []).slice(0, limit).map((item) => {
         // "Label|icon": icon is a Simple Icons slug (e.g. rust) or an image URL/path. Without it, fall back to the built-in lookup.
         const [label, custom = ""] = item.split("|").map((part) => part.trim());
         const customSrc = /^(https?:\/\/|\/(?!\/))\S+$/i.test(custom)
