@@ -8,5 +8,5 @@ export function ProjectCover({ project: p }: { project: Project }) {
   </div>;
 }
 export function ProjectCard({ project: p }: { project: Project }) {
-  return <article id={`project-${p.slug}`} className="project-card"><ProjectCover project={p}/><div className="card-body"><small className="eyebrow">{p.type}</small><h3>{p.title}</h3><p>{p.summary}</p><Tags items={p.tags}/><div className="actions">{p.liveUrl && <ButtonLink href={p.liveUrl}>{p.liveLabel || "Visit"}</ButtonLink>}{p.sourceUrl && <a className="text-link" href={p.sourceUrl} target="_blank" rel="noopener noreferrer">Source</a>}</div></div></article>;
+  return <article id={`project-${p.slug}`} className="project-card"><ProjectCover project={p}/><div className="card-body"><small className="eyebrow">{p.type}</small><h3>{p.title}</h3><p>{p.summary}</p><Tags items={p.tags} limit={8}/><div className="actions">{p.liveUrl && <ButtonLink href={p.liveUrl}>{p.liveLabel || "Visit"}</ButtonLink>}{p.sourceUrl && <a className="text-link" href={p.sourceUrl} target="_blank" rel="noopener noreferrer">Source</a>}</div></div></article>;
 }

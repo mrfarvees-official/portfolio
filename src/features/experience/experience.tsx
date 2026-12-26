@@ -19,7 +19,7 @@ export function Experience({ intro, items }: { intro: string; items: Item[] }) {
             </header>
             {(e.organization || e.role) && <p className="experience-role">{[e.role, e.organization].filter(Boolean).join(" · ")}</p>}
             {e.summary && <p className="experience-summary">{e.summary}</p>}
-            <Tags items={(e.tags ?? []).slice(0, 6)}/>
+            <Tags items={e.tags} limit={8}/>
             <div className="actions"><Link className="button" href={`/experience/${e.slug}`}>View details</Link></div>
           </article>
         ))}
