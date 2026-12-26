@@ -1,8 +1,8 @@
 "use client";
-import { useActionState, useId } from "react";
-import Link from "next/link";
+import { useActionState, useId, useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import { MarkdownInput } from "./markdown-input";
-import { saveRecord, saveSettings, deleteRecord, saveSocialLink, deleteSocialLink } from "./actions";
+import { type ActionState, saveRecord, saveSettings, deleteRecord, saveSocialLink, deleteSocialLink } from "./actions";
 import { socialFields, type Field, type Collection } from "./registry";
 import type { media, socialLinks } from "../../db/schema";
 type Media = Pick<typeof media.$inferSelect,"src"|"name"|"alt">;
@@ -22,10 +22,43 @@ export function Fields({ fields, record, media }: { fields: Field[]; record: Rec
   </label>)}<datalist id={mediaListId}>{media.map(m=><option key={m.src} value={m.src}>{m.name} — {m.alt}</option>)}</datalist></div>;
 }
 export function RecordEditor({ feature, fields, record = {}, media }: { feature: Collection; fields: Field[]; record?: Record<string,unknown>; media: Media[] }) {
-  const [state,action,pending] = useActionState(saveRecord,{});
+  const router = useRouter();
+  const [recordState,action,recordPending] = useActionState(saveRecord,{});
+  const [experienceState,setExperienceState] = useState<ActionState>({});
+  const [saving,setSaving] = useState(false);
+  const state = feature === "experience" ? experienceState : recordState;
+  const pending = saving || recordPending;
+
+  // An open editor can outlive the build that generated its Server Action ID.
+  async function submitExperience(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (saving) return;
+    const form = event.currentTarget;
+    setSaving(true);
+    setExperienceState({});
+    try {
+      const response = await fetch("/api/admin/experience", {
+        method: "POST",
+        headers: { "X-Portfolio-Editor": "experience" },
+        body: new FormData(form),
+        redirect: "error",
+      });
+      const result: ActionState = await response.json();
+      if (response.ok && result.success) {
+        if (!record.id) form.reset();
+        router.refresh();
+      }
+      setExperienceState(result);
+    } catch {
+      setExperienceState({ error: "Could not confirm the save. Check the experience list in another tab before retrying." });
+    } finally {
+      setSaving(false);
+    }
+  }
+
   const [delState,delAction,delPending] = useActionState(deleteRecord,{});
   const warning = feature === "projects" ? "Delete this project? This cannot be undone. (Untick Published to just hide it.)" : "Delete this entry? This cannot be undone.";
-  return <details className="editor panel" open={!record.id}><summary>{String(record.title || record.label || "Add new")}{record.slug ? ` /${record.slug}` : ""}{feature === "experience" && record.kind ? ` · ${String(record.kind)}${record.published ? "" : " (hidden)"}` : ""}</summary><form action={action}><input type="hidden" name="feature" value={feature}/><input type="hidden" name="id" value={String(record.id || 0)}/><Fields fields={fields} record={record} media={media}/>{(state.error || state.success) && <p className="notice" role="status">{state.error || state.success}</p>}<div className="actions"><button className="button" disabled={pending}>{pending ? "Saving…" : record.id ? "Save changes" : "Create"}</button></div></form>{record.id ? <form action={delAction} onSubmit={e=>{ if(!confirm(warning)) e.preventDefault(); }}><input type="hidden" name="feature" value={feature}/><input type="hidden" name="id" value={String(record.id)}/>{delState.error && <p className="notice" role="status">{delState.error}</p>}<button className="button button-secondary" disabled={delPending}>{delPending ? "Deleting…" : "Delete"}</button></form> : null}</details>;
+  return <details className="editor panel" open={!record.id}><summary>{String(record.title || record.label || "Add new")}{record.slug ? ` /${record.slug}` : ""}{feature === "experience" && record.kind ? ` · ${String(record.kind)}${record.published ? "" : " (hidden)"}` : ""}</summary><form action={action} onSubmit={feature === "experience" ? submitExperience : undefined}><input type="hidden" name="feature" value={feature}/><input type="hidden" name="id" value={String(record.id || 0)}/><Fields fields={fields} record={record} media={media}/>{(state.error || state.success) && <p className="notice" role="status">{state.error || state.success}</p>}<div className="actions"><button className="button" disabled={pending}>{pending ? "Saving…" : record.id ? "Save changes" : "Create"}</button></div></form>{record.id ? <form action={delAction} onSubmit={e=>{ if(!confirm(warning)) e.preventDefault(); }}><input type="hidden" name="feature" value={feature}/><input type="hidden" name="id" value={String(record.id)}/>{delState.error && <p className="notice" role="status">{delState.error}</p>}<button className="button button-secondary" disabled={delPending}>{delPending ? "Deleting…" : "Delete"}</button></form> : null}</details>;
 }
 export function SettingsEditor({ section, fields, record, media }: { section: string; fields: Field[]; record: Record<string,unknown>; media: Media[] }) {
   const [state,action,pending] = useActionState(saveSettings,{});
