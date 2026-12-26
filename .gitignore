@@ -44,3 +44,4 @@ next-env.d.ts
 # Runtime uploads; keep this directory on persistent storage in production.
 /.data/
 /backup.sql
+/.deploy-*/
