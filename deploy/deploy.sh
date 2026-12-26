@@ -5,7 +5,6 @@ set -euo pipefail
 
 APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SITE="farvees.xyz"
-PM2_NAME="farvees"
 
 cd "$APP_DIR"
 
@@ -22,16 +21,11 @@ sudo ln -sf "/etc/nginx/sites-available/$SITE" "/etc/nginx/sites-enabled/$SITE"
 sudo nginx -t
 sudo systemctl reload nginx
 
-echo "==> install + build"
-npm ci
-npm run build
-
-echo "==> pm2 ($PM2_NAME)"
-if pm2 describe "$PM2_NAME" >/dev/null 2>&1; then
-  pm2 restart "$PM2_NAME" --update-env
+echo "==> rebuild and restart farvees"
+if sudo pm2 describe farvees >/dev/null 2>&1; then
+  bash deploy/build.sh
 else
-  pm2 start npm --name "$PM2_NAME" -- start
+  bash deploy/build.sh --bootstrap
 fi
-pm2 save
 
 echo "==> deployed"
