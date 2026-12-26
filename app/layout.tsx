@@ -3,7 +3,7 @@ import { getSettings } from "../src/features/settings/queries";
 import { SiteHeader, SiteFooter } from "../src/features/settings/site-shell";
 
 export const instant = false;
-export const metadata = { title: { default: "Developer portfolio", template: "%s | Portfolio" }, description: "Web software that ships and stays up." };
+export const metadata = { title: { default: "Saroath Farvees", template: "%s | Portfolio" }, description: "Web software that ships and stays up." };
 
 // Dark is the default; only an explicit saved "light" choice overrides it.
 const THEME_SCRIPT = `try{if(localStorage.getItem("theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}`;

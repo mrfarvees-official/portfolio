@@ -5,7 +5,7 @@ export function Hero({ hero, hasResume = false }: { hero: Settings["hero"]; hasR
     <section className="section hero">
       <div className="container hero-grid">
         <div>
-          <h2>{hero.headline}</h2>
+          <h1>{hero.headline}</h1>
           <p>{hero.subtext}</p>
           <div className="actions">
             <ButtonLink href={hero.primary.href}>

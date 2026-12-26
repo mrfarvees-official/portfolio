@@ -23,11 +23,6 @@ export function parseFields(fields: Field[], form: FormData): Record<string, unk
       return [field.name,date];
     }
     if (field.type === "list") return [field.name,[...new Set(value.split(",").map(x=>x.trim()).filter(Boolean))]];
-    if (field.type === "gallery") return [field.name,value.split("\n").filter(x=>x.trim()).map(line => {
-      const [src,alt,caption] = line.split("|").map(x=>x.trim());
-      if (!src || !alt) throw new Error("Each screenshot needs a URL and a description.");
-      return {src:safeUrl(src,true),alt,caption:caption ?? ""};
-    })];
     if (field.type === "select" && !field.options?.includes(value)) throw new Error("Invalid cover style.");
     if (field.type === "image" || /Url$|Href$|^(?:url|href)$/.test(field.name)) safeUrl(value,field.type === "image");
     return [field.name,value || null];

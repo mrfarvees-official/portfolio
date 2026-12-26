@@ -10,7 +10,7 @@ export function NavLinks({ items }: { items: Item[] }) {
   const pathname = usePathname();
   const [active, setActive] = useState("");
   useEffect(() => {
-    if (pathname !== "/") { setActive(""); return; }
+    if (pathname !== "/") return;
     const ids = items.map(i => idOf(i.href)).filter(id => document.getElementById(id));
     let frame = 0;
     const update = () => {
@@ -28,7 +28,7 @@ export function NavLinks({ items }: { items: Item[] }) {
       setActive(current);
     };
     const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
-    update();
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
     return () => { window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); if (frame) cancelAnimationFrame(frame); };

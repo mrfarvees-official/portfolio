@@ -11,14 +11,13 @@ Working notes for this portfolio (Next.js + Drizzle/MySQL + Cloudinary). Keep th
 | Tab | Table | Notes |
 |---|---|---|
 | Experience | `experiences` | Employment and freelance work. Text only, with an optional company logo and website. Own page at `/experience/<slug>`. |
-| Projects | `projects` | Case studies at `/work/<slug>`. Sections are managed under Case-study content. |
+| Projects | `projects` | Homepage cards with live and source links. |
 | Notes | `notes` | Dev notes at `/notes/<slug>`. |
 | Services, Skills | `services`, `skill_groups` | Home page sections. |
 | Site settings | `settings` | Hero, About, CTA and section intros. Nav links are stored here too. |
 | Media | `media` | Cloudinary uploads. |
 
 - Hide something: untick **Published** (projects, experience, notes).
-- Remove something: use **Delete** on the record. Deleting a project also deletes its case-study sections.
 
 ## Experience
 - Slug is optional. If empty it is generated from the title, with `-2`, `-3` added on a clash.
@@ -37,7 +36,6 @@ Working notes for this portfolio (Next.js + Drizzle/MySQL + Cloudinary). Keep th
 - External http(s) links and buttons open in a new tab (`ButtonLink`, the project card, footer social links). Internal links and `mailto:` do not.
 
 ## Layout
-- Case study pages use a 1440px container, with a 1000px article and heading and the "On this page" sidebar on the right. See `.detail-page`, `.detail-heading` and `.article-grid` in `app/globals.css`.
 
 ## Gotchas
 - Nav links are stored in the database, so new default links (such as Experience) must be added under Site settings.
@@ -47,7 +45,6 @@ Working notes for this portfolio (Next.js + Drizzle/MySQL + Cloudinary). Keep th
 ## Bugs encountered
 | Bug | Cause | Fix |
 |---|---|---|
-| Project overview and article were different widths on case study pages | The heading was fixed at 740px while the article filled the rest of the grid | Both now share one width (1000px) with the sidebar in a side column (`.article-grid`) |
 | Company logo rendered huge on experience cards | The logo had no size limit inside the card | Fixed-size logo box on the left, content on the right (`.experience-logo`) |
 | Experience cards were too long on the home page | All text sections were shown inline | Compact card plus a detail page at `/experience/<slug>` |
 | Tiny "Problem solved / What I did / Outcome" labels were hard to read | Small monospace headings | Large headings on the detail page |

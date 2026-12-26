@@ -19,6 +19,6 @@ export function ExperienceDetail({ experience: e }: { experience: Item }) {
     <div className="experience-detail">
       {blocks.filter(([, text]) => text).map(([heading, text]) => <section className="experience-detail-block" key={heading}><h2>{heading}</h2><p>{text}</p></section>)}
     </div>
-    <section className="case-contact panel"><h2>Want something like this built?</h2><p>Tell me what you're working on.</p><Link className="button" href="/#contact">Get in touch →</Link></section>
+    <section className="experience-contact panel"><h2>Want something like this built?</h2><p>Tell me what you?re working on.</p><Link className="button" href="/#contact">Get in touch →</Link></section>
   </main>;
 }

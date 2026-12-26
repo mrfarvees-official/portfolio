@@ -1,10 +1,8 @@
 import { db, pool } from "./index";
 import { eq } from "drizzle-orm";
-import { settings, projects, projectSections, services, skillGroups, timeline, notes, media, socialLinks } from "./schema";
-import { peopleOpsIntro, peopleOpsSummary, peopleOpsSections } from "../features/project-content/peopleops-seed";
-import { reconLiteIntro, reconLiteSummary, reconLiteSections } from "../features/project-content/reconlite-seed";
+import { settings, projects, services, skillGroups, timeline, notes, socialLinks } from "./schema";
 import { defaults } from "../lib/settings";
-import { caseStudyTemplate, projectSeeds } from "../features/projects/seed-content";
+import { projectSeeds } from "../features/projects/seed-content";
 import { noteTemplate, noteSeeds } from "../features/notes/seed-content";
 
 async function main() {
@@ -36,7 +34,7 @@ async function main() {
   if (!(await db.select({id:socialLinks.id}).from(socialLinks).limit(1)).length) {
     await db.insert(socialLinks).values(defaults.site.socials.map((social,sort) => ({...social,sort:sort+1,published:true})));
   }
-  // Replace the original first-project scaffold without discarding its article/images.
+  // Replace the original first-project scaffold.
   const [peopleops] = await db.select().from(projects).where(eq(projects.slug,"peopleops")).limit(1);
   const [scaffold] = await db.select().from(projects).where(eq(projects.slug,"project-one")).limit(1);
   if (!peopleops && scaffold?.title === "[Project one]") {
@@ -50,47 +48,8 @@ async function main() {
   }
   for (const [i,seed] of projectSeeds.entries()) {
     const [existing] = await db.select().from(projects).where(eq(projects.slug,seed.slug)).limit(1);
-    if (!existing) await db.insert(projects).values({startedAt:"[Mon YYYY]",role:"Developer",caseIntro:"[Two sentences: what the project is, who it is for, and what makes it worth a look.]",...seed,caseBody:caseStudyTemplate,contactText:"[One sentence on what you build and who you build it for.] Tell me what you're working on.",published:true,sort:i+1});
-    else {
-      // Only fill empty fields or the exact original scaffold; preserve edited content.
-      const patch: Partial<typeof projects.$inferInsert> = {};
-      const original = "## The problem\n\nText.\n\n## What it does\n\n- **Feature one.** Text.\n\n## Decisions that shaped it\n\n### Decision one\n\nText.\n\n### Decision two\n\nText.\n\n## Deployment\n\nText.\n\n## Result\n\nText.\n\n## What I'd do next\n\n- Improvement one";
-      if (!existing.caseBody || existing.caseBody === original) patch.caseBody = caseStudyTemplate;
-      if (!existing.contactText) patch.contactText = "[One sentence on what you build and who you build it for.] Tell me what you're working on.";
-      if (Object.keys(patch).length) await db.update(projects).set(patch).where(eq(projects.id,existing.id));
-    }
+    if (!existing) await db.insert(projects).values({startedAt:"[Mon YYYY]",role:"Developer",...seed,published:true,sort:i+1});
   }
-  await db.transaction(async tx => {
-    const [project] = await tx.select().from(projects).where(eq(projects.slug,"peopleops")).limit(1).for("update");
-    if (!project || project.sectionsEnabled) return;
-    const existingSections = await tx.select().from(projectSections).where(eq(projectSections.projectId,project.id));
-    if (!existingSections.length) {
-      const customBody = project.caseBody && project.caseBody !== caseStudyTemplate;
-      const sections = customBody ? [{title:"Case study",body:project.caseBody!}] : peopleOpsSections;
-      await tx.insert(projectSections).values(sections.map((section,i) => ({...section,projectId:project.id,sort:(i+1)*10,published:true})));
-    }
-    const patch: Partial<typeof projects.$inferInsert> = {sectionsEnabled:true};
-    if (!project.caseIntro || project.caseIntro.startsWith("[Two sentences:") || project.caseIntro === "PeopleOps is my first project. Explore the source code on GitHub.") patch.caseIntro=peopleOpsIntro;
-    if (!project.summary || project.summary === "PeopleOps — my first project.") patch.summary=peopleOpsSummary;
-    if (!project.type || project.type === "Project") patch.type="HR platform";
-    if (!project.tags?.length) patch.tags=["Next.js","React","TypeScript","Prisma","MySQL","Docker"];
-    if (!project.contactText || project.contactText === "[One sentence on what you build and who you build it for.] Tell me what you're working on.") patch.contactText="Need an internal tool that brings business workflows and access rules together? Tell me what you are building.";
-    if (project.startedAt === "[Mon YYYY]") patch.startedAt=null;
-    await tx.update(projects).set(patch).where(eq(projects.id,project.id));
-  });
-  await db.transaction(async tx => {
-    const [project] = await tx.select().from(projects).where(eq(projects.slug,"reconlite")).limit(1).for("update");
-    if (!project) return;
-    const existingSections = await tx.select().from(projectSections).where(eq(projectSections.projectId,project.id));
-    if (!existingSections.length) {
-      await tx.insert(projectSections).values(reconLiteSections.map((section,i) => ({...section,projectId:project.id,sort:(i+1)*10,published:true})));
-    }
-    const patch: Partial<typeof projects.$inferInsert> = {sectionsEnabled:true};
-    if (!project.caseIntro || project.caseIntro.startsWith("[Two sentences:")) patch.caseIntro=reconLiteIntro;
-    if (!project.summary || project.summary.startsWith("[One or two sentences:")) patch.summary=reconLiteSummary;
-    if (!project.contactText || project.contactText.startsWith("[One sentence")) patch.contactText="Need a security-focused developer tool or a safer way to inspect public web configuration? Tell me what you are building.";
-    await tx.update(projects).set(patch).where(eq(projects.id,project.id));
-  });
   const serviceSeeds = [
     {title:"Web apps",body:"You bring the idea. I design the data, build the interface and the backend, and hand over something you can run.",ctaLabel:"Start a project"},
     {title:"Fix and rescue",body:"Code that works on your laptop and breaks in production? I find what's wrong, fix it and leave notes so it stays fixed.",ctaLabel:"Rescue my project"},
@@ -111,10 +70,6 @@ async function main() {
     if(!existing) await db.insert(notes).values({...n,body:noteTemplate,published:true,publishedAt:new Date(Date.UTC(2026,0,3-i))});
     else if(!existing.body || existing.body === "Write-up goes here.") await db.update(notes).set({body:noteTemplate}).where(eq(notes.id,existing.id));
   }
-  for(const item of [
-    {src:"/images/case-dashboard.svg",name:"Dashboard placeholder",alt:"Illustrative dashboard placeholder; replace with a real project screenshot"},
-    {src:"/images/case-detail.svg",name:"Feature detail placeholder",alt:"Illustrative feature detail placeholder; replace with a real project screenshot"},
-  ]) if (!(await db.select().from(media).where(eq(media.src,item.src)).limit(1)).length) await db.insert(media).values(item);
   console.log("Seed complete. Existing edited content was preserved.");
 }
 main().catch(()=>{console.error("Seed failed. Check the database connection and run db:migrate first.");process.exitCode=1;}).finally(()=>pool.end());

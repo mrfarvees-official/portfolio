@@ -1,3 +1,4 @@
+import { createElement } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
 import { techIcon } from "../../components/tech-icons";
@@ -6,12 +7,12 @@ import { ThemeToggle } from "./theme-toggle";
 import type { Settings } from "../../lib/settings";
 function SocialIcon({ name, label }: { name: string; label: string }) {
   const Icon = techIcon(name) ?? techIcon(label);
-  return Icon ? <Icon aria-hidden="true" focusable="false"/> : <span aria-hidden="true">{label}</span>;
+  return Icon ? createElement(Icon, { "aria-hidden":true, focusable:false }) : <span aria-hidden="true">{label}</span>;
 }
 function Brand({ site }: { site: Settings["site"] }) {
   return (
     <Link className="brand" href="/" aria-label={`${site.brand}${site.brandAccent} home`}>
-      <img className="brand-logo" src="/logo-cobalt.svg" alt="" width={40} height={40} />
+      <span className="brand-mark" aria-hidden="true">{site.brand.charAt(0)}</span>
       <span>{site.brand}<em>{site.brandAccent}</em></span>
     </Link>
   );

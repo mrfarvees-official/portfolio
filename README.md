@@ -1,6 +1,6 @@
 # Developer portfolio
 
-Next.js 16.4 portfolio with the cobalt neo-brutalist design from the supplied PDF: warm grid paper, cobalt accents, black borders, offset shadows, responsive project cards and case studies.
+Next.js portfolio with responsive project cards, experience pages and notes.
 
 ## Feature organization
 
@@ -8,8 +8,6 @@ Routes in `app/` handle routing, metadata and rendering policy. Implementation l
 
 - `settings/`: editable site copy, header and footer.
 - `home/` and `hero/`: homepage composition and introduction.
-- `projects/`: cards, database queries, case studies and seed templates.
-- `project-content/`: ordered case-study sections, CRUD actions and PeopleOps content seeds.
 - `notes/`: listing, cards, article pages, queries and seed templates.
 - `services/`, `skills/`, `about/`, `contact/`: homepage sections.
 - `admin/`: authenticated content editors, input validation and mutations.
@@ -22,7 +20,7 @@ Shared buttons, tags, sections and Markdown rendering live in `src/components/`.
 
 Configure `DATABASE_URL`, `ADMIN_PASSWORD` and a strong `SESSION_SECRET` in `.env`.
 
-For an empty database, run `npm run db:push` to create tables. For an existing database, `npm run db:migrate` adds the missing image, case-study and note fields plus the media table, without dropping existing columns or records.
+For an empty database run `npm run db:push`. On existing installations apply `src/db/remove-case-studies.sql` once before migrating. This deletes project articles and their galleries.
 
 Run `npm run db:seed` to add missing records and editable placeholders from the design. It preserves edited content, fills empty fields and expands the exact original scaffold. Repeated runs do not duplicate the provided seeds. Existing duplicate entries from older seed runs are preserved.
 
@@ -32,13 +30,10 @@ Run `npm run db:seed` to add missing records and editable placeholders from the 
 
 Sign in at `/admin/login`. Feature tabs let you manage projects, notes, services, skills, timeline, site settings and media. Projects and notes remain private until Published is checked. Uncheck Published to remove them from the public site.
 
-Use `/admin/project-content?project=peopleops` (the Case-study content tab) to add, edit, hide, reorder and remove individual article sections. The `project_sections` table stores the project reference, heading, Markdown, optional image/description/caption, order and publication state. Removing a section deletes its record, but does not delete a reusable image from the media library.
 
-PeopleOps is seeded with source-based sections following the supplied example's case-study structure. Its sections are initialized only once: rerunning the seeder preserves edits and does not recreate removed sections. Other projects retain their legacy body until their first section is created. Once section mode is enabled, even an intentionally empty article never falls back to the old body.
 
-Project editors include the slug, card summary, tags, live/source URLs, cover image and description, start date, role, introduction, full Markdown body, additional screenshots and captions, and case-study contact text. Note editors include the slug, category, excerpt, Markdown body, cover image, reading time and publication date.
 
-Markdown `##` and `###` headings automatically produce the article contents list. Insert screenshots anywhere with `![Image description](/media/filename.png)`. Additional gallery entries use one line per image: `URL | description | caption`.
+Markdown `##` and `###` headings automatically produce the article contents list. Insert screenshots anywhere with `![Image description](/media/filename.png)`.
 
 Site settings include homepage copy, portrait and description, navigation/social links, contact details and footer text. Link lists are editable JSON arrays with `label` and `href` properties.
 
@@ -64,7 +59,6 @@ Cloudinary paths do not begin with `/`. The app normalizes `/portfolio/images` t
 
 Run `npm run db:migrate` to add Cloudinary identifiers and widen image URL fields to 2048 characters. Existing URLs and local files are retained. The old `/media/[filename]` route still serves previously uploaded files from `.data/uploads/`; only those legacy files require persistent local storage. New uploads do not write to disk.
 
-The bundled SVG illustrations and bracketed copy are explicitly editable placeholders, not claims about real projects. Replace them with your own screenshots and verified case-study details before publishing.
 
 ## Next.js rendering
 
@@ -74,6 +68,5 @@ Every content/media mutation verifies the admin session independently of Proxy. 
 
 ## Browser verification
 
-`scripts/verify-browser.mjs` uses Chrome's debugging endpoint on port 9223 and a production server on port 3100. It checks desktop/mobile overflow, case-study links, login, draft creation/publishing, uploads and settings forms. Run with `node --env-file=.env scripts/verify-browser.mjs` after starting those services. It creates and removes only its own temporary verification records/uploads. Screenshots are written under `.next/`.
 
 By default, browser verification registers an existing Cloudinary demo URL. Set `VERIFY_CLOUDINARY_UPLOAD=1` to also exercise a live upload and remove the test asset afterward; valid credentials and outbound Cloudinary access are required. `npm test` covers signed upload requests with mocked Cloudinary responses.
