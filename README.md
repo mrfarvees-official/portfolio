@@ -73,7 +73,7 @@ Pull requests into `main` run tests and a production build on Node 22. Pushes to
 | Secret | `DEPLOY_PATH` | Absolute path to the server's portfolio checkout |
 | Secret | `DEPLOY_PORT` | Optional SSH port, defaults to 22 |
 
-The server needs a clean checkout on `main`, access to fetch origin, the production `.env`, and Node 22 with npm available in non-interactive Bash. Verify that `sudo pm2 describe farvees` finds the existing app. The deployment account needs passwordless sudo for the exact PM2 commands `pm2 stop farvees` and `pm2 restart farvees`. Use `bash deploy/deploy.sh` for initial server setup and nginx maintenance.
+The server needs a clean checkout on `main`, access to fetch origin, the production `.env`, and Node 22, npm, curl and PM2 available in non-interactive Bash. Set `DEPLOY_USER` to the account running the portfolio. Verify that `pm2 describe farvees` finds the app without sudo. Each account has its own PM2 process list. The deployment checks that the process stays online and the POST-only experience endpoint returns 405 to a local GET on port 3000. Use `bash deploy/deploy.sh` for initial server setup and nginx maintenance.
 
 The workflow fast-forwards to the verified commit, then runs `bash deploy/build.sh`. The site is offline during dependency installation and compilation. If either fails, the script restores the previous `node_modules` and `.next` directories and attempts to restart the app. Source files and database changes are outside this rollback. Apply any required database upgrades separately.
 
