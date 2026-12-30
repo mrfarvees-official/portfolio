@@ -488,3 +488,16 @@ h1, h2 {
 @media(max-width:640px) {
   .calendar-panel > a { float:none; }
 }
+
+.scroll-progress {
+  position:fixed;
+  inset:0 0 auto;
+  height:3px;
+  background:var(--blue);
+  transform-origin:left;
+  pointer-events:none;
+  z-index:100;
+}
+@media (prefers-reduced-motion:reduce) {
+  .button:hover, .note-card:hover { transform:none; }
+}

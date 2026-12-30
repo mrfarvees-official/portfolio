@@ -10,5 +10,5 @@ const THEME_SCRIPT = `try{if(localStorage.getItem("theme")==="light")document.do
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { site } = await getSettings();
-  return <html lang="en" data-theme="dark" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }}/></head><body><a className="skip-link" href="#main-content">Skip to content</a><SiteHeader site={site}/>{children}<SiteFooter site={site}/></body></html>;
+  return <html lang="en" data-scroll-behavior="smooth" data-theme="dark" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }}/></head><body><a className="skip-link" href="#main-content">Skip to content</a><SiteHeader site={site}/>{children}<SiteFooter site={site}/></body></html>;
 }

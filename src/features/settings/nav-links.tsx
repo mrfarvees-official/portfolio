@@ -36,6 +36,7 @@ export function NavLinks({ items }: { items: Item[] }) {
   return <>{items.map(n => {
     const id = idOf(n.href);
     const on = pathname === "/" ? !!id && active === id : n.href !== "/" && pathname.startsWith(n.href);
-    return <Link key={n.label} href={n.href} className={on ? "nav-active" : undefined} aria-current={on ? (pathname === "/" ? "location" : "page") : undefined}>{n.label}</Link>;
+    const NavLink = pathname === "/" && n.href.startsWith("/#") ? "a" : Link;
+    return <NavLink key={n.label} href={n.href} className={on ? "nav-active" : undefined} aria-current={on ? (pathname === "/" ? "location" : "page") : undefined}>{n.label}</NavLink>;
   })}</>;
 }
