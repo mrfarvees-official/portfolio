@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",
+    "framer-motion": "^15.0.4",
     "github-slugger": "^2.0.0",
     "jose": "^6.2.12",
     "mermaid": "^13.0.0",

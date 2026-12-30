@@ -10,15 +10,16 @@ export function ButtonLink({
   children: ReactNode;
   secondary?: boolean;
 }) {
-  const external = /^https?:/; //i.test(href);
+  const external = /^https?:/i.test(href);
+  const LinkComponent = href.startsWith("/#") || href.startsWith("#") ? "a" : Link;
   return (
-    <Link
+    <LinkComponent
       className={`button${secondary ? " button-secondary" : ""}`}
       href={href}
       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
     >
       {children}
-    </Link>
+    </LinkComponent>
   );
 }
 export function Tags({ items, limit }: { items: string[] | null; limit?: number }) {
